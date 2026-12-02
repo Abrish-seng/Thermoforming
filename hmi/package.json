@@ -1,0 +1,23 @@
+{
+  "name": "thermoforming-hmi",
+  "version": "1.13.0",
+  "private": true,
+  "description": "Thermoforming machine HMI (Cordova, Android)",
+  "scripts": {
+    "prepare-android": "cordova platform add android@13.0.0 && cordova plugin add ./plugins-src/cordova-plugin-mega-serial",
+    "build": "cordova build android --debug"
+  },
+  "devDependencies": {
+    "cordova": "^12.0.0",
+    "cordova-android": "^13.0.0",
+    "cordova-plugin-mega-serial": "file:plugins-src/cordova-plugin-mega-serial"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ],
+    "plugins": {
+      "cordova-plugin-mega-serial": {}
+    }
+  }
+}

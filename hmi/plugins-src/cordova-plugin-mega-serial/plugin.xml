@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        id="cordova-plugin-mega-serial" version="1.0.0">
+  <name>MegaSerial</name>
+  <description>USB OTG serial link to an Arduino Mega</description>
+
+  <js-module src="www/megaserial.js" name="MegaSerial">
+    <clobbers target="MegaSerial" />
+  </js-module>
+
+  <platform name="android">
+    <config-file target="res/xml/config.xml" parent="/*">
+      <feature name="MegaSerial">
+        <param name="android-package" value="com.gear.megaserial.MegaSerial" />
+        <param name="onload" value="true" />
+      </feature>
+    </config-file>
+
+    <config-file target="AndroidManifest.xml" parent="/manifest">
+      <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    </config-file>
+
+    <!-- Plugging in the Mega opens the app; with "always" ticked, Android grants USB permission by itself -->
+    <config-file target="AndroidManifest.xml" parent="/manifest/application/activity[@android:name='MainActivity']">
+      <intent-filter>
+        <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+      </intent-filter>
+      <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                 android:resource="@xml/mega_device_filter" />
+    </config-file>
+
+    <resource-file src="src/android/mega_device_filter.xml" target="res/xml/mega_device_filter.xml" />
+    <source-file src="src/android/MegaSerial.java" target-dir="src/com/gear/megaserial" />
+    <framework src="src/android/megaserial.gradle" custom="true" type="gradleReference" />
+  </platform>
+</plugin>

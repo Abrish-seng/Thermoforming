@@ -1,0 +1,56 @@
+name: Build firmware and HMI APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install AVR core
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+      - name: Compile for Arduino Mega 2560
+        run: arduino-cli compile --fqbn arduino:avr:mega --output-dir build firmware/thermoforming
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-mega2560
+          path: build/thermoforming.ino.hex
+
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hmi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 34
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Install Cordova
+        run: npm install --no-audit --no-fund
+      - name: Add Android platform and USB plugin
+        run: |
+          npx cordova telemetry off
+          npx cordova platform add android@13.0.0
+          npx cordova plugin add ./plugins-src/cordova-plugin-mega-serial
+      - name: Build debug APK
+        run: npx cordova build android --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thermoforming-hmi-apk
+          path: hmi/platforms/android/app/build/outputs/apk/debug/app-debug.apk

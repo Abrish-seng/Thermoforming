@@ -1,0 +1,8 @@
+{
+  "name": "cordova-plugin-mega-serial",
+  "version": "1.0.0",
+  "description": "USB serial link to an Arduino Mega (CH340, ATmega16U2/CDC, CP210x, FTDI) using usb-serial-for-android",
+  "cordova": { "id": "cordova-plugin-mega-serial", "platforms": ["android"] },
+  "keywords": ["ecosystem:cordova", "cordova-android"],
+  "license": "MIT"
+}
